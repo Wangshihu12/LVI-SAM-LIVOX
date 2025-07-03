@@ -1,0 +1,96 @@
+# project name
+PROJECT_NAME: "lvi_sam"
+
+lvi_sam:
+  # ==============================================
+  # 话题配置 (Topic Configuration)
+  # ==============================================
+  lidarType: 1 # 激光雷达类型选择：0=Velodyne VLP-16, 1=Livox-avia
+  pointCloudTopic: "/livox/lidar" # 点云数据话题名称，订阅激光雷达发布的点云数据
+  imuTopic: "/livox/imu" # IMU数据话题名称，订阅惯性测量单元发布的数据
+
+  # ==============================================
+  # 航向初始化配置 (Heading Initialization)
+  # ==============================================
+  useImuHeadingInitialization: false # 是否使用IMU进行航向初始化，如果使用GPS数据则设为true
+
+  # ==============================================
+  # 数据导出设置 (Export Settings)
+  # ==============================================
+  savePCD: false # 是否保存点云数据为PCD格式文件
+  savePCDDirectory: "/Downloads/LOAM/" # PCD文件保存目录，必须以"/"开头和结尾，注意：代码会删除"LOAM"文件夹后重新创建
+
+  # ==============================================
+  # 传感器参数设置 (Sensor Settings)
+  # ==============================================
+  N_SCAN: 6 # 激光雷达扫描线数量（Velodyne: 16,32,64,128; Livox AVIA: 6）
+  Horizon_SCAN: 4000 # 激光雷达水平分辨率（Velodyne:1800, Ouster:512,1024,2048, Livox AVIA/Horizon:4000）
+  timeField: "time" # 点云时间戳字段名，Velodyne使用"time"，Ouster使用"t"
+  downsampleRate: 1 # 点云下采样率，默认为1。如果点云过密可增大此值，如16=64/4表示每4个点取1个
+
+  # ==============================================
+  # IMU参数设置 (IMU Settings)
+  # ==============================================
+  imuAccNoise: 0.5 # 加速度计噪声标准差
+  imuGyrNoise: 0.3 # 陀螺仪噪声标准差
+  imuAccBiasN: 0.0001 # 加速度计偏置噪声标准差
+  imuGyrBiasN: 0.0001 # 陀螺仪偏置噪声标准差
+  imuGravity: 9.80511 # 重力加速度值 (m/s²)
+
+  # ==============================================
+  # 外参标定 (Extrinsics: lidar -> IMU)
+  # ==============================================
+  extrinsicTrans: [0.0, 0.0, 0.0] # 激光雷达到IMU的平移向量 [x, y, z] (米)
+  extrinsicRot: [1, 0, 0, 0, 1, 0, 0, 0, 1] # 激光雷达到IMU的旋转矩阵 (3x3矩阵按行展开)
+
+  # ==============================================
+  # LOAM特征提取阈值 (LOAM Feature Threshold)
+  # ==============================================
+  edgeThreshold: 1.0 # 边缘特征提取阈值，值越小提取的边缘特征越多
+  surfThreshold: 0.1 # 平面特征提取阈值，值越小提取的平面特征越多
+  edgeFeatureMinValidNum: 1 # 边缘特征最小有效数量
+  surfFeatureMinValidNum: 100 # 平面特征最小有效数量
+
+  # ==============================================
+  # 体素滤波参数 (Voxel Filter Parameters)
+  # ==============================================
+  odometrySurfLeafSize: 0.4 # 里程计阶段平面特征体素滤波叶子大小 (米)
+  mappingCornerLeafSize: 0.2 # 建图阶段边缘特征体素滤波叶子大小 (米)
+  mappingSurfLeafSize: 0.4 # 建图阶段平面特征体素滤波叶子大小 (米)
+
+  # ==============================================
+  # 机器人运动约束 (Robot Motion Constraint) - 适用于2D机器人
+  # ==============================================
+  z_tollerance: 1000 # Z轴运动容忍度 (米)，大值表示允许3D运动
+  rotation_tollerance: 1000 # 旋转容忍度 (弧度)，大值表示允许任意旋转
+
+  # ==============================================
+  # CPU处理参数 (CPU Parameters)
+  # ==============================================
+  numberOfCores: 4 # 建图优化使用的CPU核心数量
+  mappingProcessInterval: 0.15 # 建图处理间隔时间 (秒)，调节建图频率
+
+  # ==============================================
+  # 周围地图参数 (Surrounding Map Parameters)
+  # ==============================================
+  surroundingkeyframeAddingDistThreshold: 1.0 # 关键帧添加距离阈值 (米)
+  surroundingkeyframeAddingAngleThreshold: 0.2 # 关键帧添加角度阈值 (弧度)
+  surroundingKeyframeDensity: 2.0 # 周围关键帧姿态下采样密度 (米)
+  surroundingKeyframeSearchRadius: 50.0 # 周围关键帧搜索半径 (米)，用于扫描到地图优化（当回环检测关闭时）
+
+  # ==============================================
+  # 回环检测参数 (Loop Closure Parameters)
+  # ==============================================
+  loopClosureEnableFlag: true # 是否启用回环检测功能
+  surroundingKeyframeSize: 25 # 子地图大小（当回环检测启用时）
+  historyKeyframeSearchRadius: 20.0 # 历史关键帧搜索半径 (米)，在此半径内的关键帧会被考虑用于回环检测
+  historyKeyframeSearchTimeDiff: 30.0 # 历史关键帧搜索时间差 (秒)，超过此时间的关键帧才会被考虑用于回环检测
+  historyKeyframeSearchNum: 25 # 用于回环检测的历史关键帧数量，这些帧会被融合为子地图
+  historyKeyframeFitnessScore: 0.3 # ICP匹配阈值，值越小表示匹配越好
+
+  # ==============================================
+  # 可视化参数 (Visualization Parameters)
+  # ==============================================
+  globalMapVisualizationSearchRadius: 1000.0 # 全局地图可视化搜索半径 (米)
+  globalMapVisualizationPoseDensity: 10.0 # 全局地图可视化关键帧密度 (米)
+  globalMapVisualizationLeafSize: 1.0 # 全局地图可视化点云密度 (米)
